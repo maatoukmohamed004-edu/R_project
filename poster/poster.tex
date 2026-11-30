@@ -1,0 +1,113 @@
+
+
+\documentclass[25pt, a0paper, landscape]{tikzposter}
+\usepackage{lmodern}    % font available in every size
+\usepackage{graphicx}   % insert images
+\usepackage{amsmath}    % math equations
+\usepackage{booktabs}   % clean table lines
+\usepackage{qrcode}     % QR code
+\title{Is solar power losing value in Poland?}
+\author{Mohamed Maatouk}
+\institute{ESSAI Tunis -- Logiciels statistiques I (R) -- November 2026}
+\usetheme{Simple}
+
+\begin{document}
+\maketitle
+
+\begin{columns}
+  \column{0.3}
+  \block{Abstract}{
+    Poland has installed solar panels very quickly since 2021. Using monthly prices from the Polish Power Exchange (TGE) [1], we measure how much solar power earns compared with the average market price. A linear regression shows that this ratio falls by about 0.07 every year and is about 0.14 lower in summer. Wind power, in contrast, keeps earning the average price.
+    \\[1em]
+    \textbf{Keywords:} solar energy, capture ratio, electricity prices, regression, Poland.
+  }
+  \block{Introduction}{
+    \textbf{Context.} When many solar panels produce at the same sunny hours, they flood the market and push the price down exactly when solar sells. This effect is called cannibalisation.
+    \\[1em]
+    \textbf{Research question.} Is the solar capture ratio falling over time in Poland, and is it lower in summer?
+  }
+  \block{Methodology}{
+    \textbf{1- Data and cleaning.} An R script [2] downloads the TGE monthly index file, removes the footnote rows and converts Excel date numbers into dates. We keep the full history of the solar index, from January 2021 to the latest month (70 months). The capture ratio is the price earned by a technology divided by the average market price: 1 means it earns the average.
+    \\[1em]
+    \textbf{2- Descriptive statistics.} We compute the mean, median, standard deviation and quartiles of both ratios to compare their level and stability.
+    \\[1em]
+    \textbf{3- Regression.} We estimate
+    \[ \text{solar ratio} = \beta_0 + \beta_1 \cdot \text{trend} + \beta_2 \cdot \text{summer} + \varepsilon \]
+    where trend counts the months (1, 2, 3...) and summer equals 1 from June to August. We chose a linear model because it answers the question directly, as a change per month. We chose June to August because these are the months with the most sunshine, so solar output is highest.
+  }
+
+  \block{Code, AI use and references}{
+    \qrcode[height=5cm]{https://github.com/maatoukmohamed004-edu/R_project}
+    \hspace{1em}
+    \parbox[b]{0.7\linewidth}{github.com/maatoukmohamed004-edu/R\_project \\[0.5em]
+    \small \textbf{AI use: partial.} An AI assistant helped me debug code, understand errors and plan the steps. I wrote and ran the code, and I can explain every line.}
+    \\[1em]
+    {\small
+    {[1]} TGE, Polish Power Exchange, monthly index data, tge.pl.\\
+    {[2]} R Core Team, R: A Language and Environment for Statistical Computing, 2026.\\
+    {[3]} H. Wickham, ggplot2: Elegant Graphics for Data Analysis, Springer.\par}
+  }
+
+  \column{0.4}
+  \block{Results}{
+    \begin{minipage}[t]{0.55\linewidth}\centering
+    \begin{tabular}{lrr}
+      \toprule
+       & Solar & Wind \\
+      \midrule
+      Mean & 0.869 & 1.006 \\
+      Median & 0.903 & 1.005 \\
+      Std. deviation & 0.211 & 0.004 \\
+      Q1 -- Q3 & 0.736 -- 1.021 & 1.003 -- 1.007 \\
+      Min -- Max & 0.350 -- 1.280 & 1.000 -- 1.016 \\
+      \bottomrule
+    \end{tabular}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.42\linewidth}\centering
+    \begin{tabular}{lrr}
+      \toprule
+       & Estimate & p-value \\
+      \midrule
+      Intercept & 1.122 & $<$0.001 \\
+      Trend (per month) & $-$0.0061 & $<$0.001 \\
+      Summer & $-$0.138 & 0.002 \\
+      \midrule
+      $R^2$ & 0.44 & \\
+      \bottomrule
+    \end{tabular}
+    \end{minipage}
+    \\[1em]
+    \raggedright
+    On average, solar earns only 87\% of the market price and varies strongly from month to month, while wind stays at the average and barely moves. Both regression coefficients are negative and significant at the 1\% level: solar loses about 0.6 points per month, and summer months are about 14 points lower.
+    \\[1em]
+    \centering
+    \includegraphics[width=0.75\linewidth]{../figures/fig1_capture_ratios.png}
+    \\[0.5em]
+    \raggedright
+    \textbf{Figure 1.} The solar ratio (red) moves further below 1 each year, while wind (blue) stays on the dashed line at 1, which marks the average price. Figures made with ggplot2 [3].    \\[1em]
+    \centering
+    \includegraphics[width=0.75\linewidth]{../figures/fig3_solar_by_year.png}
+    \\[0.5em]
+    \raggedright
+    \textbf{Figure 2.} Every year follows the same U shape, but each year sits lower than the one before. The lowest months are often March to June, not only summer.
+  }
+
+  \column{0.3}
+  \block{Summer is lower}{
+    \centering
+    \includegraphics[width=0.95\linewidth]{../figures/fig2_summer_boxplot.png}
+    \\[0.5em]
+    \raggedright
+    \textbf{Figure 3.} The median ratio is 0.95 in other months but only 0.76 in summer.
+
+  }
+  \block{Conclusion and perspectives}{
+    The answer to both questions is yes: solar power in Poland is losing value over time, and it earns less in summer. For producers, new solar plants will earn less and less unless they are paired with storage or sell outside the sunny hours.
+    \\[1em]
+    The model explains 44\% of the variation, so other factors such as gas prices and weather also matter. A summer that includes spring, and gas prices as a second variable, would improve it. These results concern Poland only.
+  }
+\end{columns}
+
+\end{document}
+
+

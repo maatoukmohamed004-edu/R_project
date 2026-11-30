@@ -1,6 +1,6 @@
 # Figures: capture ratios over time, summer boxplot, seasonal profile by year
 library(ggplot2)
-theme_set(theme_minimal() + theme(legend.position = "bottom"))
+theme_set(theme_minimal(base_size = 18) + theme(legend.position = "bottom"))
 
 monthly_data <- read.csv("../data/processed/monthly_clean.csv")
 monthly_data$month <- as.Date(monthly_data$month)
