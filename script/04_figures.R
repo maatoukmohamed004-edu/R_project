@@ -29,6 +29,6 @@ ggplot(monthly_data, aes(x = month_num, y = solar_ratio, group = year, colour = 
   geom_line() +
   geom_hline(yintercept = 1, linetype = "dashed") +
   scale_x_continuous(breaks = 1:12) +
-  scale_colour_viridis_d(direction = -1) +  # viridis reversed: first year light, last year dark
+  scale_colour_viridis_d(end = 0.85, direction = -1) +  # first year light green, last year dark purple (no pale yellow)
   labs(x = "Month of the year", y = "Solar capture ratio", colour = "Year")
 ggsave("../figures/fig3_solar_by_year.png", width = 7, height = 4.5)

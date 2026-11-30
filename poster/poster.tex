@@ -31,7 +31,7 @@
 \captionsetup{font=poster, labelfont=bf}
 
 % "where ..." list under a formula: symbol on the left, meaning on the right
-\newenvironment{where}{where\par\tabularx{\linewidth}{@{}l@{\hspace{0.8em}}X@{}}}{\endtabularx\par}
+\newenvironment{where}{where\par\tabularx{\linewidth}{@{}l@{\hspace{0.8em}}>{\raggedright\arraybackslash}X@{}}}{\endtabularx\par}  % left-aligned, no stretched spaces
 
 \begin{document}
 \fontsize{30}{38}\selectfont   % body text size for A0
@@ -86,13 +86,12 @@ Mean, median, standard deviation and quartiles: level and stability of both rati
 \[ \mathrm{CR} = \beta_0 + \beta_1\,\mathrm{trend} + \beta_2\,\mathrm{sunny} + \varepsilon \]
 \begin{where}
   $\mathrm{trend}$ & month number: 1 = January 2021, \dots, 70 = October 2026;\\
-  $\mathrm{sunny}$ & 1 from April to August (sunny season), 0 otherwise;\\
+  $\mathrm{sunny}$ & 1 from April to August, Poland's highest solar production months, \mbox{0 otherwise};\\
   $\beta_0$ & intercept: predicted CR outside the sunny season when trend $=0$;\\
-  $\beta_1$ & change in CR per month;\\
+  $\beta_1$ & change in CR per month: a linear model answers the question directly;\\
   $\beta_2$ & difference in CR between the sunny season and the other months;\\
   $\varepsilon$ & error term: what the model does not explain (e.g.\ gas prices, weather).
 \end{where}
-A linear model answers the question directly, as a change per month.
 
 \columnbreak
 % ================= Column 2 =================
@@ -141,7 +140,7 @@ Solar earns on average only 87\% of the market price and varies strongly. Both c
 
 \begin{center}
 \includegraphics[width=0.77\linewidth]{../figures/fig3_solar_by_year.png}
-\captionof{figure}{Every year has the same U shape, but later years sit lower (from yellow, 2021, to dark purple, 2026). The lowest months are often March to June.}
+\captionof{figure}{Every year has the same U shape, but later years sit lower (from light green, 2021, to dark purple, 2026). The lowest months are often April to June.}
 \end{center}
 
 \columnbreak
