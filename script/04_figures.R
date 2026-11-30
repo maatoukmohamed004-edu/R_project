@@ -1,4 +1,4 @@
-# Figures: capture ratios over time, summer boxplot, seasonal profile by year
+# Figures: capture ratios over time, sunny-season boxplot, seasonal profile by year
 library(ggplot2)
 theme_set(theme_minimal(base_size = 18) + theme(legend.position = "bottom"))
 
@@ -11,14 +11,14 @@ ggplot(monthly_data, aes(x = month)) +
   geom_line(aes(y = solar_ratio, colour = "Solar")) +
   geom_line(aes(y = wind_ratio, colour = "Wind")) +
   geom_hline(yintercept = 1, linetype = "dashed") +
-  labs(x = "Month", y = "Capture ratio", colour = "")
+  labs(x = "Year", y = "Capture ratio", colour = "")
 ggsave("../figures/fig1_capture_ratios.png", width = 7, height = 4.5)
 
-# Figure 2: summer vs other months
-monthly_data$summer <- format(monthly_data$month, "%m") %in% c("06", "07", "08")
-ggplot(monthly_data, aes(x = summer, y = solar_ratio)) +
+# Figure 2: sunny season (April to August) vs other months
+monthly_data$sunny <- format(monthly_data$month, "%m") %in% c("04", "05", "06", "07", "08")
+ggplot(monthly_data, aes(x = sunny, y = solar_ratio)) +
   geom_boxplot() +
-  scale_x_discrete(labels = c("Other months", "Summer")) +
+  scale_x_discrete(labels = c("Other months", "Sunny season\n(Apr-Aug)")) +
   labs(x = NULL, y = "Solar capture ratio")
 ggsave("../figures/fig2_summer_boxplot.png", width = 5, height = 4.5)
 
@@ -29,5 +29,6 @@ ggplot(monthly_data, aes(x = month_num, y = solar_ratio, group = year, colour = 
   geom_line() +
   geom_hline(yintercept = 1, linetype = "dashed") +
   scale_x_continuous(breaks = 1:12) +
+  scale_colour_viridis_d(direction = -1) +  # viridis reversed: first year light, last year dark
   labs(x = "Month of the year", y = "Solar capture ratio", colour = "Year")
 ggsave("../figures/fig3_solar_by_year.png", width = 7, height = 4.5)
