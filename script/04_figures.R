@@ -12,7 +12,7 @@ ggplot(monthly_data, aes(x = month)) +
   geom_line(aes(y = wind_ratio, colour = "Wind")) +
   geom_hline(yintercept = 1, linetype = "dashed") +
   labs(x = "Month", y = "Capture ratio", colour = "")
-ggsave("../figures/fig1_capture_ratios.png", width = 8, height = 5)
+ggsave("../figures/fig1_capture_ratios.png", width = 7, height = 4.5)
 
 # Figure 2: summer vs other months
 monthly_data$summer <- format(monthly_data$month, "%m") %in% c("06", "07", "08")
@@ -20,7 +20,7 @@ ggplot(monthly_data, aes(x = summer, y = solar_ratio)) +
   geom_boxplot() +
   scale_x_discrete(labels = c("Other months", "Summer")) +
   labs(x = NULL, y = "Solar capture ratio")
-ggsave("../figures/fig2_summer_boxplot.png", width = 6, height = 5)
+ggsave("../figures/fig2_summer_boxplot.png", width = 5, height = 4.5)
 
 # Figure 3: one line per year
 monthly_data$year <- format(monthly_data$month, "%Y")
@@ -30,4 +30,4 @@ ggplot(monthly_data, aes(x = month_num, y = solar_ratio, group = year, colour = 
   geom_hline(yintercept = 1, linetype = "dashed") +
   scale_x_continuous(breaks = 1:12) +
   labs(x = "Month of the year", y = "Solar capture ratio", colour = "Year")
-ggsave("../figures/fig3_solar_by_year.png", width = 8, height = 5)
+ggsave("../figures/fig3_solar_by_year.png", width = 7, height = 4.5)
