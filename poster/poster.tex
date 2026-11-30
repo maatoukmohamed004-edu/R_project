@@ -7,43 +7,49 @@
 \usepackage{graphicx}      % insert images
 \usepackage{amsmath}       % math equations
 \usepackage{booktabs}      % clean table lines
+\usepackage{tabularx}      % table that fills the column width ("where" lists)
 \usepackage{multicol}      % columns
 \usepackage{titlesec}      % style of section titles
 \usepackage{caption}       % figure and table captions
 \usepackage{qrcode}        % QR code
 \usepackage{xcolor}
 
+% One accent colour (ESSAI dark blue), used only for section titles and the header rule.
+% Everything else is black on white; the key-finding box uses a very light tint of it.
+\definecolor{accent}{HTML}{1F3A68}
+
 \pagestyle{empty}
 \setlength{\columnsep}{3cm}          % space between columns
 \setlength{\columnseprule}{1.5pt}    % thin vertical line between columns
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{0.6em}
-\titleformat{\section}{\fontsize{60}{70}\selectfont\bfseries}{}{0pt}{}
-\titlespacing*{\section}{0pt}{1.2em}{0.6em}
-\titleformat{\subsection}{\fontsize{44}{52}\selectfont\bfseries}{}{0pt}{}
+\titleformat{\section}{\fontsize{60}{70}\selectfont\bfseries\color{accent}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.6em}{0.6em}      % extra white space above each section
+\titleformat{\subsection}{\fontsize{38}{46}\selectfont\bfseries}{}{0pt}{}
 \titlespacing*{\subsection}{0pt}{0.8em}{0.3em}
 \DeclareCaptionFont{poster}{\fontsize{26}{32}\selectfont}  % 26pt captions (\small would be 9pt here)
 \captionsetup{font=poster, labelfont=bf}
 
+% "where ..." list under a formula: symbol on the left, meaning on the right
+\newenvironment{where}{where\par\tabularx{\linewidth}{@{}l@{\hspace{0.8em}}X@{}}}{\endtabularx\par}
+
 \begin{document}
 \fontsize{30}{38}\selectfont   % body text size for A0
 
-% ---------- Header ----------
-\begin{minipage}[t]{0.78\linewidth}
+% ---------- Header: title on the left, ESSAI logo on the right ----------
+\begin{minipage}[c]{0.82\linewidth}
   {\fontsize{100}{110}\selectfont\bfseries Is solar power losing value in Poland?}\\[0.4em]
   {\fontsize{56}{64}\selectfont\itshape Solar and wind capture ratios on the Polish Power Exchange, 2021--2026}\\[0.6em]
   {\fontsize{48}{56}\selectfont\bfseries Mohamed Maatouk} \hspace{2em}
   {\fontsize{40}{48}\selectfont Logiciels statistiques I (R), 1st year, ESSAI Tunis -- November 2026}
 \end{minipage}%
 \hfill
-\begin{minipage}[t]{0.18\linewidth}\raggedleft
-  \includegraphics[height=9cm]{logo_essai.png}\hspace{1cm}%  ESSAI logo
-  \qrcode[height=9cm]{https://github.com/maatoukmohamed004-edu/R_project}\\[0.3em]
-  {\fontsize{24}{28}\selectfont Code on GitHub}
+\begin{minipage}[c]{0.15\linewidth}\raggedleft
+  \includegraphics[height=9cm]{logo_essai.png}
 \end{minipage}
 
-\vspace{1.5em}
-\noindent\rule{\linewidth}{3pt}
+\vspace{1.2em}
+{\color{accent}\rule{\linewidth}{4pt}}
 \vspace{0.5em}
 
 \begin{multicols}{3}
@@ -51,27 +57,42 @@
 
 % ================= Column 1 =================
 \section*{Abstract}
-Poland has installed solar panels very quickly since 2021. Using monthly prices from the Polish Power Exchange (TGE) [1], we measure how much solar power earns compared with the average market price, its capture ratio. A linear regression shows that this ratio falls by about 0.07 every year and is about 0.14 lower in summer.
+Poland has installed solar panels very quickly since 2021. Using monthly prices from the Polish Power Exchange (TGE) [1], we compare what solar power earns with the average market price: its capture ratio. A linear regression shows that this ratio falls by about 0.07 per year and is about 0.14 lower in summer.
 
 \textbf{Keywords:} solar energy, capture ratio, electricity prices, linear regression, Poland.
 
 \section*{Introduction}
 \subsection*{Context}
-When many solar panels produce at the same sunny hours, they flood the market and push the price down exactly when solar sells. This effect is called cannibalisation.
+When many solar panels produce in the same sunny hours, they flood the market and push the price down exactly when solar sells. This is called cannibalisation.
 
 \subsection*{Research question}
 Is the solar capture ratio falling over time in Poland, and is it lower in summer?
 
 \section*{Methodology}
 \subsection*{1- Data and cleaning}
-An R script [2] downloads the TGE monthly index file, removes the footnote rows and converts Excel date numbers into dates. We keep the full history of the solar index, from January 2021 to the latest month (70 months). The capture ratio is the index price of a technology divided by the average market price (TGeBASEm); 1 means it earns the average.
+An R script [2] downloads the TGE monthly index file, removes the footnote rows and converts Excel dates. For each of the 70 months (January 2021 to October 2026):
+\[ \mathrm{CR} = \frac{P_{\mathrm{PV}}}{P_{\mathrm{BASE}}} \]
+\begin{where}
+  $\mathrm{CR}$ & solar capture ratio: 1 = solar earns the average price, below 1 = less;\\
+  $P_{\mathrm{PV}}$ & TGePVm: hourly Day-Ahead prices weighted by a standard solar profile [1];\\
+  $P_{\mathrm{BASE}}$ & TGeBASEm: plain average of the 24 hourly Day-Ahead prices [1].
+\end{where}
+The wind ratio uses the onshore wind index TGeONSHOREm in place of $P_{\mathrm{PV}}$.
 
 \subsection*{2- Descriptive statistics}
-We compute the mean, median, standard deviation and quartiles of both ratios to compare their level and stability.
+Mean, median, standard deviation and quartiles: level and stability of both ratios.
 
 \subsection*{3- Regression}
-\[ \text{solar ratio} = \beta_0 + \beta_1\,\text{trend} + \beta_2\,\text{summer} + \varepsilon \]
-Trend counts the months (1, 2, 3, ...) and summer equals 1 from June to August. We chose a linear model because it answers the question directly, as a change per month, and June to August because these are the sunniest months.
+\[ \mathrm{CR} = \beta_0 + \beta_1\,\mathrm{trend} + \beta_2\,\mathrm{summer} + \varepsilon \]
+\begin{where}
+  $\mathrm{trend}$ & month number: 1 = January 2021, \dots, 70 = October 2026;\\
+  $\mathrm{summer}$ & 1 from June to August (the sunniest months), 0 otherwise;\\
+  $\beta_0$ & intercept: predicted CR outside summer when trend $=0$;\\
+  $\beta_1$ & change in CR per month;\\
+  $\beta_2$ & difference in CR between summer and the other months;\\
+  $\varepsilon$ & error term: what the model does not explain (e.g.\ gas prices, weather).
+\end{where}
+A linear model answers the question directly, as a change per month.
 
 \columnbreak
 % ================= Column 2 =================
@@ -103,15 +124,22 @@ Trend counts the months (1, 2, 3, ...) and summer equals 1 from June to August. 
 \captionof{table}{Descriptive statistics (left) and regression (right), 70 months.}
 \end{center}
 
-Solar earns on average only 87\% of the market price and varies strongly. Both coefficients are negative and significant at the 1\% level: solar loses about 0.6 points per month, and summer months are about 14 points lower.
+Solar earns on average only 87\% of the market price and varies strongly. Both coefficients are negative and significant at the 1\% level.
+
+% Key finding, in one sentence, in a light-tinted box
+\begin{center}
+\setlength{\fboxsep}{0.8em}%
+\colorbox{accent!8}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering\fontsize{34}{42}\selectfont
+  \textbf{Key finding:} the solar capture ratio falls by about \textbf{0.07 per year} and is about \textbf{0.14 lower in summer}.}}
+\end{center}
 
 \begin{center}
-\includegraphics[width=0.80\linewidth]{../figures/fig1_capture_ratios.png}
+\includegraphics[width=0.815\linewidth]{../figures/fig1_capture_ratios.png}
 \captionof{figure}{Solar (red) moves further below 1 each year. Wind (blue) stays on the dashed line at 1, the average price. Figures made with ggplot2 [3].}
 \end{center}
 
 \begin{center}
-\includegraphics[width=0.80\linewidth]{../figures/fig3_solar_by_year.png}
+\includegraphics[width=0.815\linewidth]{../figures/fig3_solar_by_year.png}
 \captionof{figure}{Every year has the same U shape, but each year sits lower. The lowest months are often March to June.}
 \end{center}
 
@@ -119,25 +147,34 @@ Solar earns on average only 87\% of the market price and varies strongly. Both c
 % ================= Column 3 =================
 \section*{Seasonal effect}
 \begin{center}
-\includegraphics[width=0.70\linewidth]{../figures/fig2_summer_boxplot.png}
+\includegraphics[width=0.625\linewidth]{../figures/fig2_summer_boxplot.png}
 \captionof{figure}{Median ratio: 0.95 in other months, 0.76 in summer.}
 \end{center}
 
 \section*{Conclusion and perspectives}
-The answer to both questions is yes: solar power in Poland is losing value over time, and it earns less in summer. For producers, new solar plants will earn less and less unless they are paired with storage or sell outside the sunny hours.
+Yes to both questions: solar power in Poland is losing value over time, and it earns less in summer. For producers, new solar plants will earn less and less unless paired with storage or selling outside the sunny hours.
 
-The model explains 44\% of the variation, so gas prices and weather also matter. A summer that includes spring and gas prices as a second variable would improve it. The wind index uses a fixed hourly profile that is almost flat [1], so its ratio close to 1 is partly built into the index. Results concern Poland only.
-
-\section*{Code and AI use}
-All code is on GitHub (QR code at the top right): github.com/maatoukmohamed004-edu/R\_project. A fresh clone runs the four scripts with renv and gives the same results.
-
-\textbf{AI use: partial.} An AI assistant helped me debug code, understand errors and plan the steps. I wrote and ran the code, and I can explain every line.
+The model explains 44\% of the variation, so gas prices and weather also matter; extending summer to spring and adding gas prices as a second variable would improve it. The wind index uses an almost flat fixed hourly profile [1], so its ratio near 1 is partly built into the index. Results concern Poland only.
 
 \section*{References}
 {\fontsize{26}{32}\selectfont
 {[1]} TGE, Rules for calculation and publication of TGE's monthly indices, tge.pl.\\
 {[2]} R Core Team, R: A Language and Environment for Statistical Computing, 2026.\\
 {[3]} H. Wickham, ggplot2: Elegant Graphics for Data Analysis, Springer.\par}
+
+% Last section, so the QR code sits at the bottom of the right column
+\section*{Code and AI use}
+\textbf{AI use: partial.} An AI assistant helped me debug code, understand errors and plan the steps. I wrote and ran the code, and I can explain every line.
+
+\begin{minipage}[c]{7cm}
+  \qrcode[height=7cm]{https://github.com/maatoukmohamed004-edu/R_project}
+\end{minipage}%
+\hspace{1.2cm}%
+\begin{minipage}[c]{\dimexpr\linewidth-8.2cm\relax}
+  \textbf{All code on GitHub:}\\
+  github.com/maatoukmohamed004-edu/R\_project\\[0.3em]
+  {\fontsize{26}{32}\selectfont A fresh clone runs the four scripts with renv and gives the same results.}
+\end{minipage}
 
 \end{multicols}
 \end{document}
