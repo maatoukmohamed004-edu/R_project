@@ -39,7 +39,7 @@
 % ---------- Header: title on the left, ESSAI logo on the right ----------
 \begin{minipage}[c]{0.82\linewidth}
   {\fontsize{100}{110}\selectfont\bfseries Is solar power losing value in Poland?}\\[0.4em]
-  {\fontsize{56}{64}\selectfont\itshape Solar and wind capture ratios on the Polish Power Exchange, 2021--2026}\\[0.6em]
+  {\fontsize{56}{64}\selectfont\itshape Solar capture ratio on the Polish Power Exchange, 2021--2026}\\[0.6em]
   {\fontsize{48}{56}\selectfont\bfseries Mohamed Maatouk} \hspace{2em}
   {\fontsize{40}{48}\selectfont Logiciels statistiques I (R), 1st year, ESSAI Tunis -- November 2026}
 \end{minipage}%
@@ -57,7 +57,7 @@
 
 % ================= Column 1 =================
 \section*{Abstract}
-Poland has installed solar panels very quickly since 2021. Using monthly prices from the Polish Power Exchange (TGE) [1], we compare what solar power earns with the average market price: its capture ratio. A linear regression shows that this ratio falls by about 0.07 per year and is about 0.14 lower in summer.
+Poland has installed solar panels very quickly since 2021. Using monthly prices from the Polish Power Exchange (TGE) [1], we compare what solar earns with the average market price: its capture ratio. A linear regression shows that this ratio has fallen by about 0.07 per year over 2021--2026 and is about 0.20 lower from April to August.
 
 \textbf{Keywords:} solar energy, capture ratio, electricity prices, linear regression, Poland.
 
@@ -66,7 +66,7 @@ Poland has installed solar panels very quickly since 2021. Using monthly prices 
 When many solar panels produce in the same sunny hours, they flood the market and push the price down exactly when solar sells. This is called cannibalisation.
 
 \subsection*{Research question}
-Is the solar capture ratio falling over time in Poland, and is it lower in summer?
+Has the solar capture ratio fallen over 2021--2026? Is it lower in the sunny season?
 
 \section*{Methodology}
 \subsection*{1- Data and cleaning}
@@ -77,19 +77,19 @@ An R script [2] downloads the TGE monthly index file, removes the footnote rows 
   $P_{\mathrm{PV}}$ & TGePVm: hourly Day-Ahead prices weighted by a standard solar profile [1];\\
   $P_{\mathrm{BASE}}$ & TGeBASEm: plain average of the 24 hourly Day-Ahead prices [1].
 \end{where}
-The wind ratio uses the onshore wind index TGeONSHOREm in place of $P_{\mathrm{PV}}$.
+Wind uses TGeONSHOREm in place of $P_{\mathrm{PV}}$; this index has an almost flat fixed hourly profile [1], so the wind ratio serves only as a reference near 1, not as a finding.
 
 \subsection*{2- Descriptive statistics}
 Mean, median, standard deviation and quartiles: level and stability of both ratios.
 
 \subsection*{3- Regression}
-\[ \mathrm{CR} = \beta_0 + \beta_1\,\mathrm{trend} + \beta_2\,\mathrm{summer} + \varepsilon \]
+\[ \mathrm{CR} = \beta_0 + \beta_1\,\mathrm{trend} + \beta_2\,\mathrm{sunny} + \varepsilon \]
 \begin{where}
   $\mathrm{trend}$ & month number: 1 = January 2021, \dots, 70 = October 2026;\\
-  $\mathrm{summer}$ & 1 from June to August (the sunniest months), 0 otherwise;\\
-  $\beta_0$ & intercept: predicted CR outside summer when trend $=0$;\\
+  $\mathrm{sunny}$ & 1 from April to August (sunny season), 0 otherwise;\\
+  $\beta_0$ & intercept: predicted CR outside the sunny season when trend $=0$;\\
   $\beta_1$ & change in CR per month;\\
-  $\beta_2$ & difference in CR between summer and the other months;\\
+  $\beta_2$ & difference in CR between the sunny season and the other months;\\
   $\varepsilon$ & error term: what the model does not explain (e.g.\ gas prices, weather).
 \end{where}
 A linear model answers the question directly, as a change per month.
@@ -114,11 +114,12 @@ A linear model answers the question directly, as a change per month.
   \toprule
    & Estimate & p-value \\
   \midrule
-  Intercept & 1.122 & $<$0.001 \\
+  Intercept & 1.173 & $<$0.001 \\
   Trend & $-$0.0061 & $<$0.001 \\
-  Summer & $-$0.138 & 0.002 \\
+  \multicolumn{3}{l}{\quad{\fontsize{26}{32}\selectfont (about $-$0.07 per year)}} \\
+  Sunny season & $-$0.201 & $<$0.001 \\
   \midrule
-  $R^2$ & 0.44 & \\
+  $R^2$ & 0.59 & \\
   \bottomrule
 \end{tabular}
 \captionof{table}{Descriptive statistics (left) and regression (right), 70 months.}
@@ -130,37 +131,37 @@ Solar earns on average only 87\% of the market price and varies strongly. Both c
 \begin{center}
 \setlength{\fboxsep}{0.8em}%
 \colorbox{accent!8}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\centering\fontsize{34}{42}\selectfont
-  \textbf{Key finding:} the solar capture ratio falls by about \textbf{0.07 per year} and is about \textbf{0.14 lower in summer}.}}
+  \textbf{Key finding:} the solar capture ratio has fallen by about \textbf{0.07 per year} over 2021--2026 and is about \textbf{0.20 lower in the sunny season} (April--August).}}
 \end{center}
 
 \begin{center}
-\includegraphics[width=0.815\linewidth]{../figures/fig1_capture_ratios.png}
-\captionof{figure}{Solar (red) moves further below 1 each year. Wind (blue) stays on the dashed line at 1, the average price. Figures made with ggplot2 [3].}
+\includegraphics[width=0.77\linewidth]{../figures/fig1_capture_ratios.png}
+\captionof{figure}{Solar (salmon line) has moved further below 1 over 2021--2026. Wind (turquoise line) stays near the dashed line at 1; its index uses an almost flat fixed hourly profile [1], so it is only a reference, not a finding. Figures made with ggplot2 [3].}
 \end{center}
 
 \begin{center}
-\includegraphics[width=0.815\linewidth]{../figures/fig3_solar_by_year.png}
-\captionof{figure}{Every year has the same U shape, but each year sits lower. The lowest months are often March to June.}
+\includegraphics[width=0.77\linewidth]{../figures/fig3_solar_by_year.png}
+\captionof{figure}{Every year has the same U shape, but later years sit lower (from yellow, 2021, to dark purple, 2026). The lowest months are often March to June.}
 \end{center}
 
 \columnbreak
 % ================= Column 3 =================
 \section*{Seasonal effect}
 \begin{center}
-\includegraphics[width=0.625\linewidth]{../figures/fig2_summer_boxplot.png}
-\captionof{figure}{Median ratio: 0.95 in other months, 0.76 in summer.}
+\includegraphics[width=0.55\linewidth]{../figures/fig2_summer_boxplot.png}
+\captionof{figure}{Median ratio: 0.995 in other months, 0.788 in the sunny season (gap 0.206). This differs slightly from the regression coefficient ($-$0.201) because the regression compares means and also controls for the trend.}
 \end{center}
 
 \section*{Conclusion and perspectives}
-Yes to both questions: solar power in Poland is losing value over time, and it earns less in summer. For producers, new solar plants will earn less and less unless paired with storage or selling outside the sunny hours.
+Yes to both questions: the solar capture ratio in Poland has fallen over 2021--2026, and it is lower in the sunny season. The ratio measures relative value: solar can earn more PLN/MWh while its ratio falls. For producers, this points to storage or to selling outside the sunny hours.
 
-The model explains 44\% of the variation, so gas prices and weather also matter; extending summer to spring and adding gas prices as a second variable would improve it. The wind index uses an almost flat fixed hourly profile [1], so its ratio near 1 is partly built into the index. Results concern Poland only.
+The model explains 59\% of the variation; gas prices and weather also matter, and adding gas prices as a second variable would improve it. The trend also captures other changes over the period (e.g.\ the 2022 gas crisis), not only solar growth. Results concern Poland only.
 
 \section*{References}
 {\fontsize{26}{32}\selectfont
 {[1]} TGE, Rules for calculation and publication of TGE's monthly indices, tge.pl.\\
 {[2]} R Core Team, R: A Language and Environment for Statistical Computing, 2026.\\
-{[3]} H. Wickham, ggplot2: Elegant Graphics for Data Analysis, Springer.\par}
+{[3]} H. Wickham, ggplot2: Elegant Graphics for Data Analysis, 2nd ed., Springer, 2016.\par}
 
 % Last section, so the QR code sits at the bottom of the right column
 \section*{Code and AI use}
