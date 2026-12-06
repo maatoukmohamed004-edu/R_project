@@ -1,5 +1,6 @@
 # Figures: capture ratios over time, sunny-season boxplot, seasonal profile by year
 library(ggplot2)
+library(tidyr)  # pivot_longer(): stack the solar and wind columns into one column for Figure 1
 theme_set(theme_minimal(base_size = 18) + theme(legend.position = "bottom"))
 
 monthly_data <- read.csv("../data/processed/monthly_clean.csv")
@@ -7,9 +8,11 @@ monthly_data$month <- as.Date(monthly_data$month)
 dir.create("../figures", showWarnings = FALSE)
 
 # Figure 1: solar vs wind over time
-ggplot(monthly_data, aes(x = month)) +
-  geom_line(aes(y = solar_ratio, colour = "Solar")) +
-  geom_line(aes(y = wind_ratio, colour = "Wind")) +
+# Tidy (long) table: one row per month and source (140 rows), so one geom_line() draws both lines
+long_data <- pivot_longer(monthly_data, cols = c(solar_ratio, wind_ratio), names_to = "source", values_to = "ratio")
+long_data$source <- ifelse(long_data$source == "solar_ratio", "Solar", "Wind")
+ggplot(long_data, aes(x = month, y = ratio, colour = source)) +
+  geom_line() +
   geom_hline(yintercept = 1, linetype = "dashed") +
   labs(x = "Year", y = "Capture ratio", colour = "")
 ggsave("../figures/fig1_capture_ratios.png", width = 7, height = 4.5)
