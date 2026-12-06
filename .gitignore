@@ -4,3 +4,6 @@
 poster/*.aux
 poster/*.log
 Rplots.pdf
+presentation/
+poster/*.fls
+poster/*.fdb_latexmk
