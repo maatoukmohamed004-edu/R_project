@@ -18,6 +18,8 @@ monthly_data <- mutate(monthly_data, month = as.Date(as.numeric(month), origin =
 monthly_data <- filter(monthly_data, month <= as.Date("2026-10-01"))
 # Why: capture ratio = price earned by solar (or wind) / average market price; 1 = average price, below 1 = less.
 monthly_data <- mutate(monthly_data, solar_ratio = TGePVm / TGeBASEm, wind_ratio  = TGeONSHOREm / TGeBASEm)
+# Why: check that no value is missing; an NA would make mean() return NA and lm() silently drop that month.
+print(colSums(is.na(monthly_data)))
 # Why: write.csv() fails if the folder does not exist; showWarnings = FALSE stays quiet if it already exists.
 dir.create("../data/processed", showWarnings = FALSE)
 # Why: save the clean table so scripts 03 and 04 start from the same data; row.names = FALSE avoids an extra column of row numbers.
