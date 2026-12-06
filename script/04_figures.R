@@ -17,7 +17,7 @@ ggplot(long_data, aes(x = month, y = ratio, colour = source)) +
   labs(x = "Year", y = "Capture ratio", colour = "")
 ggsave("../figures/fig1_capture_ratios.png", width = 7, height = 4.5)
 
-# Figure 2: sunny season (April to August) vs other months
+# Figure 3 on the poster (file fig2): sunny season (April to August) vs other months
 monthly_data$sunny <- format(monthly_data$month, "%m") %in% c("04", "05", "06", "07", "08")
 ggplot(monthly_data, aes(x = sunny, y = solar_ratio)) +
   geom_boxplot() +
@@ -25,7 +25,7 @@ ggplot(monthly_data, aes(x = sunny, y = solar_ratio)) +
   labs(x = NULL, y = "Solar capture ratio")
 ggsave("../figures/fig2_summer_boxplot.png", width = 5, height = 4.5)
 
-# Figure 3: one line per year
+# Figure 2 on the poster (file fig3): one line per year
 monthly_data$year <- format(monthly_data$month, "%Y")
 monthly_data$month_num <- as.numeric(format(monthly_data$month, "%m"))
 ggplot(monthly_data, aes(x = month_num, y = solar_ratio, group = year, colour = year)) +
